@@ -1,0 +1,297 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #101933;
+  background: #e4f6ff;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 700;
+}
+button:hover {
+  color: #b00046;
+}
+:focus-visible {
+  outline: 3px solid #006898;
+  outline-offset: 3px;
+}
+header,
+.panel,
+dialog {
+  background: white;
+}
+nav,
+main {
+  max-width: 1460px;
+  margin: auto;
+  padding: 20px 3%;
+}
+nav,
+.search,
+.by,
+.blogs button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+nav {
+  padding-block: 14px;
+  gap: 24px;
+}
+.brand {
+  font-size: 35px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  text-decoration: none;
+  color: inherit;
+}
+.primary {
+  padding: 10px 21px;
+  border-radius: 12px;
+  background: #c3004d;
+  color: white;
+}
+.primary:hover {
+  background: #9c003b;
+  color: white;
+}
+.search {
+  width: 37%;
+  margin: auto;
+  border: 1px solid #b6c8d6;
+  border-radius: 40px;
+  padding: 9px 16px;
+  background: #f8fbff;
+}
+.search input {
+  flex: 1;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(21px, 3vw, 37px);
+  letter-spacing: -0.04em;
+  text-align: center;
+  padding: 17px 0;
+  background: linear-gradient(100deg, #13c7ff, #42e4ee, #0bc2ff);
+  position: relative;
+  overflow: hidden;
+}
+h1:before,
+h1:after {
+  content: "";
+  position: absolute;
+  inset: -65% 75% -65% -10%;
+  background: repeating-radial-gradient(
+    ellipse at 30% 0,
+    transparent 0 17px,
+    #ffffff98 18px,
+    transparent 19px
+  );
+  transform: rotate(12deg);
+}
+h1:after {
+  inset: -65% -10% -65% 75%;
+  transform: rotate(192deg);
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1.68fr 1.05fr;
+  gap: 16px;
+  align-items: start;
+}
+.panel,
+dialog {
+  padding: 15px;
+  border-radius: 18px;
+  box-shadow: 0 3px 14px #1760960b;
+  min-width: 0;
+}
+.tram-card,
+.sea-card {
+  grid-row: span 2;
+}
+main:not(.filtered) .blogs {
+  grid-column: 3;
+}
+.filtered {
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+}
+h2,
+.title {
+  font-size: clamp(20px, 1.8vw, 26px);
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+.work,
+.title,
+.cover {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.cover {
+  background-image: url("/skribo/galeria.png");
+  background-size: 200% 100%;
+  border-radius: 11px;
+  aspect-ratio: 1;
+}
+.tram {
+  background-position: right;
+}
+.title {
+  margin: 13px 0 8px;
+}
+.by,
+.excerpt,
+.blogs button {
+  font-weight: 400;
+}
+.by b,
+.blogs b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: #234967;
+  color: white;
+  border-radius: 50%;
+  text-transform: uppercase;
+}
+.sea-card b {
+  background: #bd4a39;
+}
+.tram-card b,
+.blogs button:nth-child(3) b {
+  background: #106571;
+}
+.blogs button:nth-child(4) b {
+  background: #70467d;
+}
+.blogs button {
+  width: 100%;
+  text-align: left;
+  padding: 9px 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.blogs button + button {
+  border-top: 1px solid #e6edf2;
+}
+small {
+  display: block;
+  font-weight: 400;
+  color: #536073;
+}
+.ticket {
+  display: grid;
+  text-align: center;
+  padding: 12px;
+  color: #753e22;
+  letter-spacing: 0.13em;
+  background: linear-gradient(130deg, #fae8c1, #e8ba86);
+  border: 1px dashed #aa6c48;
+  outline: 1px solid #b4714688;
+  outline-offset: -7px;
+  border-radius: 8px;
+  font:
+    12px/1.45 Georgia,
+    serif;
+}
+.ticket strong {
+  font-size: 28px;
+}
+.excerpt,
+.more {
+  display: block;
+  margin-top: 12px;
+}
+.more {
+  color: #bd0046;
+}
+dialog {
+  border: none;
+  color: inherit;
+  width: min(92vw, 600px);
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #0b173a99;
+}
+dialog p {
+  margin: 14px 0;
+  white-space: pre-line;
+  font-size: 18px;
+}
+dialog h2 {
+  padding-right: 36px;
+}
+.close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-size: 28px;
+  width: 40px;
+}
+@media (max-width: 1000px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+  }
+  main:not(.filtered) .blogs {
+    grid-column: auto;
+  }
+  .tram-card,
+  .sea-card {
+    grid-row: auto;
+  }
+}
+@media (max-width: 720px) {
+  nav {
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+  .brand {
+    margin-right: auto;
+    font-size: 28px;
+  }
+  .primary {
+    padding: 9px 13px;
+  }
+  .search {
+    order: 1;
+    width: 100%;
+  }
+  .search input {
+    font-size: 16px;
+  }
+  main,
+  .filtered {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  h1:before,
+  h1:after {
+    display: none;
+  }
+}

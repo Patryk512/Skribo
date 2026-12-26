@@ -29,6 +29,8 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [detail, setDetail] = useState<Entry | string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const searchTerm = query.trim().toLocaleLowerCase("pl");
+
   function open(entry: Entry | string) {
     setDetail(entry);
     dialog.current?.showModal();
@@ -38,7 +40,7 @@ export default function Home() {
     return [...words, entry.author, entry.text]
       .join(" ")
       .toLocaleLowerCase("pl")
-      .includes(query.trim().toLocaleLowerCase("pl"));
+      .includes(searchTerm);
   }
   const cards = works.filter(matches);
   const authors = blogs.filter(matches);
@@ -46,7 +48,7 @@ export default function Home() {
     <>
       <header>
         <nav>
-          <Link href="/" className="brand">
+          <Link href="/" className="brand" onNavigate={() => setQuery("")}>
             Skribo
           </Link>
           <label className="search">
@@ -71,13 +73,17 @@ export default function Home() {
             />
           </label>
           <button onClick={() => open("Zaloguj się")}>Zaloguj się</button>
-          <button className="primary" onClick={() => open("Załóż blog")}>
+          <Link
+            className="primary"
+            style={{ textDecoration: "none", fontWeight: 700 }}
+            href="/rejestracja"
+          >
             Załóż blog
-          </button>
+          </Link>
         </nav>
       </header>
       <h1>Twórz. Publikuj. Bądź sobą.</h1>
-      <main className={query.trim() ? "filtered" : ""}>
+      <main className={searchTerm ? "filtered" : ""}>
         {cards.map((entry) => (
           <article key={entry.title} className={entry.image + "-card panel"}>
             <h2>{entry.type}</h2>
@@ -131,10 +137,7 @@ export default function Home() {
         {typeof detail === "string" ? (
           <>
             <h2 id="heading">{detail}</h2>
-            <p>
-              To lokalny podgląd Skribo. Konta użytkowników będą dostępne w
-              kolejnym etapie.
-            </p>
+            <p>Logowanie będzie dostępne w kolejnym etapie.</p>
           </>
         ) : (
           detail && (

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { blogs, works } from "./content";
 
@@ -45,9 +46,9 @@ export default function Home() {
     <>
       <header>
         <nav>
-          <a href="/" className="brand">
+          <Link href="/" className="brand">
             Skribo
-          </a>
+          </Link>
           <label className="search">
             <svg
               aria-hidden="true"

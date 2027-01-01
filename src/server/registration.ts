@@ -21,9 +21,13 @@ export function validToken(token: unknown): token is string {
 }
 export async function confirmed(token: string) {
   if (!validToken(token)) return false;
-  const user = await database().user.findUnique({
-    where: { registrationKey: digest(token) },
-    select: { createdAt: true },
-  });
-  return !!user && Date.now() - user.createdAt.getTime() < 15 * 60 * 1000;
+  // created_at nadaje PostgreSQL. Okno potwierdzenia mierzymy tym samym zegarem.
+  const [result] = await database().$queryRaw<{ valid: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM users
+      WHERE registration_key = ${digest(token)}
+        AND created_at > NOW() - INTERVAL '15 minutes'
+        AND created_at <= NOW()
+    ) AS valid`;
+  return result.valid;
 }

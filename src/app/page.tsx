@@ -1,4 +1,5 @@
 "use client";
+import AccountMenu from "./AccountMenu";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { blogs, works } from "./content";
@@ -27,11 +28,11 @@ function Cover({ image }: { image: string }) {
 
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [detail, setDetail] = useState<Entry | string | null>(null);
+  const [detail, setDetail] = useState<Entry | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const searchTerm = query.trim().toLocaleLowerCase("pl");
 
-  function open(entry: Entry | string) {
+  function open(entry: Entry) {
     setDetail(entry);
     dialog.current?.showModal();
   }
@@ -72,14 +73,7 @@ export default function Home() {
               placeholder="Szukaj wpisów i blogów"
             />
           </label>
-          <button onClick={() => open("Zaloguj się")}>Zaloguj się</button>
-          <Link
-            className="primary"
-            style={{ textDecoration: "none", fontWeight: 700 }}
-            href="/rejestracja"
-          >
-            Załóż blog
-          </Link>
+          <AccountMenu />
         </nav>
       </header>
       <h1>Twórz. Publikuj. Bądź sobą.</h1>
@@ -134,26 +128,19 @@ export default function Home() {
         >
           ×
         </button>
-        {typeof detail === "string" ? (
+        {detail && (
           <>
-            <h2 id="heading">{detail}</h2>
-            <p>Logowanie będzie dostępne w kolejnym etapie.</p>
+            <h2 id="heading">
+              {"title" in detail ? detail.title : detail.author}
+            </h2>
+            {"title" in detail && (
+              <>
+                <p>Autor · {detail.author}</p>
+                <Cover image={detail.image} />
+              </>
+            )}
+            <p>{detail.text}</p>
           </>
-        ) : (
-          detail && (
-            <>
-              <h2 id="heading">
-                {"title" in detail ? detail.title : detail.author}
-              </h2>
-              {"title" in detail && (
-                <>
-                  <p>Autor · {detail.author}</p>
-                  <Cover image={detail.image} />
-                </>
-              )}
-              <p>{detail.text}</p>
-            </>
-          )
         )}
       </dialog>
     </>

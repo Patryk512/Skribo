@@ -1,0 +1,41 @@
+.account {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 24px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.account a {
+  text-decoration: none;
+  font-weight: bold;
+}
+.account a:first-child {
+  color: inherit;
+}
+.account a:first-child:hover {
+  color: #b00046;
+}
+.account strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 16vw;
+}
+.account button {
+  color: #b00046;
+}
+.account small {
+  color: #b42336;
+  flex-basis: 100%;
+}
+@media (max-width: 720px) {
+  .account {
+    gap: 9px;
+  }
+  .account a:last-of-type {
+    padding: 9px 10px;
+  }
+  .account strong {
+    max-width: 26vw;
+  }
+}

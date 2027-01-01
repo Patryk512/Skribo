@@ -3,6 +3,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   handleIssue,
+  registrationNickCode,
+  mailCode,
+  immediateIssue,
   emailFormat,
   emailIssue,
   passwordIssues,
@@ -72,7 +75,14 @@ export default function Registration({
       if (name === "handle") nick.update(input.value);
       const issue =
         name === "handle" ? handleIssue(input.value) : emailIssue(input.value);
-      setIssues({ ...issues, [name]: blurred || issues[name] ? issue : "" });
+      const reason =
+        name === "handle"
+          ? registrationNickCode(input.value)
+          : mailCode(input.value);
+      setIssues({
+        ...issues,
+        [name]: blurred || issues[name] || immediateIssue(reason) ? issue : "",
+      });
       return;
     }
     const data = new FormData(input.form);
@@ -171,7 +181,7 @@ export default function Registration({
   }
   return (
     <>
-      <script async src="/skribo/password-toggle.js?v=3" />
+      <script async src="/skribo/password-toggle.js?v=4" />
       <header className={s.top}>
         <nav>
           <Link className="brand" href="/">
@@ -191,11 +201,11 @@ export default function Registration({
             <section className={s.panel} role="status">
               <h1>{success}</h1>
               <p>
-                Twoje konto w Skribo jest gotowe. Możesz już przeglądać wpisy
-                innych twórców.
+                Twoje konto w Skribo jest gotowe. Zaloguj się nickiem lub
+                adresem e-mail.
               </p>
-              <Link className="primary" href="/">
-                Wróć na stronę główną
+              <Link className="primary" href="/logowanie">
+                Zaloguj się
               </Link>
             </section>
           ) : (
@@ -219,7 +229,9 @@ export default function Registration({
                     ? "Nick jest dostępny."
                     : nick.status === "checking"
                       ? "Sprawdzamy dostępność…"
-                      : "3–30 znaków, bez spacji."
+                      : nick.status === "limited"
+                        ? "Sprawdzimy nick ponownie za chwilę. Możesz już założyć konto."
+                        : "3–30 znaków, bez spacji."
                   : "";
                 return (
                   <div key={name}>
@@ -233,16 +245,22 @@ export default function Registration({
                       spellCheck={false}
                       autoComplete={isNick ? "username" : "email"}
                       required
-                      maxLength={isNick ? 30 : undefined}
                       data-email-pattern={
                         isNick ? undefined : emailFormat.source
                       }
                       placeholder={
-                        isNick ? "np. nocny.pociag" : "nazwa@domena.pl"
+                        isNick ? "np. nocny.pociąg" : "nazwa@domena.pl"
                       }
                       readOnly={busy}
                       onInput={refresh}
-                      onBlur={refresh}
+                      onBlur={(event) => {
+                        if (
+                          event.relatedTarget instanceof HTMLButtonElement &&
+                          event.relatedTarget.type === "submit"
+                        )
+                          return;
+                        refresh(event);
+                      }}
                       aria-invalid={Boolean(message)}
                       aria-describedby={name + "-feedback"}
                     />
@@ -281,7 +299,14 @@ export default function Registration({
                         aria-invalid={Boolean(message)}
                         aria-describedby={feedbackId + " " + name + "-caps"}
                         onInput={refresh}
-                        onBlur={refresh}
+                        onBlur={(event) => {
+                          if (
+                            event.relatedTarget instanceof HTMLButtonElement &&
+                            event.relatedTarget.type === "submit"
+                          )
+                            return;
+                          refresh(event);
+                        }}
                       />
                       <button
                         type="button"
@@ -332,6 +357,9 @@ export default function Registration({
                     ? "Sprawdź i ponów"
                     : "Załóż konto"}
               </button>
+              <small>
+                Masz już konto? <Link href="/logowanie">Zaloguj się</Link>
+              </small>
             </form>
           )}
         </div>

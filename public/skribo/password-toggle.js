@@ -106,7 +106,7 @@
   let locked = false;
   function render(active) {
     for (const note of document.querySelectorAll(
-      "form[data-registration] [data-caps]",
+      "form [data-caps]",
     )) {
       const show =
         locked &&

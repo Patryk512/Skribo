@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
+import { identityMessages, passwordMessages } from "../validation";
 import Registration from "../Registration";
 export const instant = false;
 
 const messages: Record<string, string> = {
+  ...identityMessages,
+  ...passwordMessages,
   haslo: "Wpisz hasło o długości od 15 do 128 znaków.",
   hasla: "Hasła się nie zgadzają.",
   nick: "Wybierz nick o długości 3–30 znaków bez spacji.",
@@ -26,11 +29,11 @@ export default async function Result({
   return (
     <Registration
       initialField={
-        stan === "nick"
+        stan.startsWith("nick")
           ? "handle"
-          : stan === "email"
+          : stan.startsWith("email") || stan === "spacje"
             ? "email"
-            : stan === "haslo"
+            : stan === "haslo" || Object.hasOwn(passwordMessages, stan)
               ? "password"
               : stan === "hasla"
                 ? "confirmPassword"

@@ -79,3 +79,12 @@ model RolePermission {
   @@id([roleCode, permissionCode])
   @@map("role_permissions")
 }
+
+model LoginLimit {
+  key String @id @db.VarChar(64)
+  attempts Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("login_limits")
+}

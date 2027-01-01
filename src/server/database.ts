@@ -19,6 +19,7 @@ export function database() {
     user: name,
     database: name,
     password,
+    options: "-c timezone=UTC",
     connectionTimeoutMillis: 4000,
   });
   cache.skriboClient = new PrismaClient({ adapter });

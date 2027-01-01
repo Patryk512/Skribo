@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { localRequest, digest, validToken } from "../../../server/registration";
 import { database } from "../../../server/database";
 import { hashPassword } from "../../../server/password";
-import { validate } from "../../rejestracja/validation";
+import {
+  validate,
+  mailCode,
+  registrationNickCode,
+  passwordCode,
+} from "../../rejestracja/validation";
 
 let active = 0;
 function redirectTo(state: string) {
@@ -32,16 +37,22 @@ export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length"));
   if (!Number.isInteger(length) || length < 1 || length > 4096)
     return error(413, "Nieprawidłowa wielkość danych.");
-  const result = validate(
-    form
-      ? Object.fromEntries(new URLSearchParams(await request.text()))
-      : await request.json().catch(() => null),
-  );
+  const input = form
+    ? Object.fromEntries(new URLSearchParams(await request.text()))
+    : await request.json().catch(() => null);
+  const result = validate(input);
   if (!result.data) {
-    if (form && result.field === "password") return redirectTo("haslo");
+    if (form && result.field === "password") {
+      return redirectTo(passwordCode(input.password ?? "") ?? "haslo");
+    }
     if (form && "field" in result && result.field === "confirmPassword")
       return redirectTo("hasla");
-    if (form) return redirectTo(result.field === "handle" ? "nick" : "email");
+    if (form)
+      return redirectTo(
+        result.field === "handle"
+          ? (registrationNickCode(input.handle ?? "") ?? "nick")
+          : (mailCode(input.email ?? "") ?? "email"),
+      );
     return Response.json(
       { field: result.field, error: result.error },
       { status: 400 },

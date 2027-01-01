@@ -83,7 +83,36 @@ try {
   ]) {
     await send({ email: invalid }, 400);
   }
-  await send({ handle: "!" }, 400);
+  for (const handle of [
+    "!",
+    "jan;ek",
+    "abc😊",
+    "ab\u200Bc",
+    "ab\u202Ec",
+    "ab\u0000c",
+    "a..b",
+    ".abc",
+    "abc_",
+    "a".repeat(31),
+  ]) {
+    await send({ handle }, 400);
+  }
+  for (const email of [
+    "a;bc@example.pl",
+    "abc@exam\u200Bple.pl",
+    "abc@do_main.pl",
+  ])
+    await send({ email }, 400);
+  for (const password of [
+    "123456789012345",
+    passwordInput + "\u0000",
+    passwordInput + "\t",
+    passwordInput + "\n",
+    "ę".repeat(129),
+  ]) {
+    await send({ password, confirmPassword: password }, 400);
+  }
+  console.log("PASS niedozwolone znaki i walidacja nowych haseł");
   for (const confirmPassword of [
     undefined,
     "",
@@ -144,6 +173,34 @@ try {
     assert.equal(res.status, 200);
     return (await res.json()).created;
   }
+  for (const name of [
+    "AdMiN",
+    "Skr1b0",
+    "moderator.12",
+    "S.u.p.p.o.r.t",
+    "Skribo-Pomoc",
+  ]) {
+    await send({ handle: name }, 400);
+  }
+  const formBlocked = await fetch(origin + "/api/register", {
+    method: "POST",
+    headers: { origin },
+    body: new URLSearchParams({ ...credentials, handle: "admin" }),
+    redirect: "manual",
+  });
+  assert.equal(
+    formBlocked.headers.get("location"),
+    "/rejestracja/nick-zastrzezony",
+  );
+  const probe = (name) =>
+    fetch(origin + "/api/register/handle", {
+      method: "POST",
+      headers: { origin },
+      body: name,
+    });
+  const reserved = await probe("ADMIN");
+  assert.equal(reserved.status, 400);
+  assert.equal((await reserved.json()).available, false);
   assert.equal(await available(handle), true);
   assert.equal(await check(token), false);
   await send({ role: "ADMIN" }, 201, token);
@@ -151,6 +208,15 @@ try {
   assert.equal(await check(randomUUID()), false);
   assert.equal(await available(handle.toUpperCase()), false);
   console.log("PASS dostępność nicku i odzyskanie potwierdzenia");
+  const burst = await Promise.all(
+    Array.from({ length: 28 }, (_, index) => probe("Blog" + index)),
+  );
+  assert.equal(burst.filter((r) => r.status === 200).length, 27);
+  const limit = burst.find((r) => r.status === 429);
+  assert.ok(limit);
+  const wait = Number(limit.headers.get("retry-after"));
+  assert.ok(wait > 0 && wait <= 60);
+  console.log("PASS zastrzeżone nicki i limit 30 sprawdzeń na minutę");
 
   await send({ handle: handle + "x", email }, 409);
   await send({ handle, email: "other-" + email }, 409);
